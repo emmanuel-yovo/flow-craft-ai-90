@@ -68,11 +68,15 @@ function Nav() {
           <a href="#testimonials" className="hover:text-foreground">Témoignages</a>
         </nav>
         <div className="flex items-center gap-2">
-          <Button variant="ghost" className="hidden md:inline-flex">Se connecter</Button>
-          <Button className="bg-gradient-brand text-white hover:opacity-95 shadow-soft">
-            Commencer
+          <Button variant="ghost" className="hidden md:inline-flex" asChild>
+            <Link to="/auth">Se connecter</Link>
           </Button>
-          <Button variant="ghost" size="icon" className="md:hidden"><Menu className="h-5 w-5" /></Button>
+          <Button className="bg-gradient-brand text-white hover:opacity-95 shadow-soft" asChild>
+            <Link to="/auth">Commencer</Link>
+          </Button>
+          <Button variant="ghost" size="icon" className="md:hidden" asChild>
+            <Link to="/auth"><Menu className="h-5 w-5" /></Link>
+          </Button>
         </div>
       </div>
     </header>
