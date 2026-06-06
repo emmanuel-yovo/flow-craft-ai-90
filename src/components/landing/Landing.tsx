@@ -108,10 +108,12 @@ function Hero() {
             Tout ce dont votre marque a besoin, dans une seule plateforme.
           </p>
           <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <Button size="lg" className="bg-gradient-brand text-white hover:opacity-95 shadow-glow">
-              Commencer gratuitement <ArrowRight className="ml-1 h-4 w-4" />
+            <Button size="lg" className="bg-gradient-brand text-white hover:opacity-95 shadow-glow" asChild>
+              <Link to="/auth">Commencer gratuitement <ArrowRight className="ml-1 h-4 w-4" /></Link>
             </Button>
-            <Button size="lg" variant="outline">Voir une démonstration</Button>
+            <Button size="lg" variant="outline" asChild>
+              <a href="#how">Voir une démonstration</a>
+            </Button>
           </div>
           <p className="mt-4 text-xs text-muted-foreground">Sans carte bancaire · Annulation à tout moment</p>
         </div>
@@ -259,10 +261,11 @@ function Pricing() {
                 <span className="text-sm text-muted-foreground">/mois</span>
               </div>
               <Button
+                asChild
                 className={`mt-6 w-full ${p.popular ? "bg-gradient-brand text-white hover:opacity-95" : ""}`}
                 variant={p.popular ? "default" : "outline"}
               >
-                Choisir {p.name}
+                <Link to="/auth">Choisir {p.name}</Link>
               </Button>
               <ul className="mt-6 space-y-3 text-sm">
                 {p.features.map((f) => (
@@ -293,11 +296,11 @@ function CTA() {
             Rejoignez les milliers de marques qui créent leurs campagnes en minutes avec CampaignFlow.
           </p>
           <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <Button size="lg" className="bg-white text-primary hover:bg-white/90">
-              Commencer gratuitement <ArrowRight className="ml-1 h-4 w-4" />
+            <Button size="lg" className="bg-white text-primary hover:bg-white/90" asChild>
+              <Link to="/auth">Commencer gratuitement <ArrowRight className="ml-1 h-4 w-4" /></Link>
             </Button>
-            <Button size="lg" variant="outline" className="border-white/40 bg-transparent text-white hover:bg-white/10">
-              Parler à un expert
+            <Button size="lg" variant="outline" className="border-white/40 bg-transparent text-white hover:bg-white/10" asChild>
+              <a href="mailto:hello@campaignflow.app">Parler à un expert</a>
             </Button>
           </div>
         </div>
