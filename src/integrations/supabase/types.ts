@@ -14,6 +14,45 @@ export type Database = {
   }
   public: {
     Tables: {
+      campaigns: {
+        Row: {
+          ai_content: Json | null
+          audience: string | null
+          channels: string[]
+          created_at: string
+          id: string
+          name: string
+          objective: string
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          ai_content?: Json | null
+          audience?: string | null
+          channels?: string[]
+          created_at?: string
+          id?: string
+          name: string
+          objective: string
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          ai_content?: Json | null
+          audience?: string | null
+          channels?: string[]
+          created_at?: string
+          id?: string
+          name?: string
+          objective?: string
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
