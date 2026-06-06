@@ -4,6 +4,9 @@ import { DashboardShell } from "@/components/dashboard/DashboardShell";
 import {
   Sparkles, BarChart3, Mail, Users, MousePointerClick, TrendingUp, Plus, ArrowRight,
 } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { listCampaigns } from "@/lib/campaigns.functions";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({ meta: [{ title: "Tableau de bord · CampaignFlow" }] }),
@@ -12,14 +15,17 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
 
 function Dashboard() {
   const { user } = Route.useRouteContext();
+  const fetchCampaigns = useServerFn(listCampaigns);
+  const { data: campaigns = [] } = useQuery({ queryKey: ["campaigns"], queryFn: () => fetchCampaigns() });
 
   const stats = [
-    { label: "Campagnes créées", value: "0", icon: BarChart3, trend: "+0%" },
+    { label: "Campagnes créées", value: String(campaigns.length), icon: BarChart3, trend: "+0%" },
     { label: "Leads générés", value: "0", icon: Users, trend: "+0%" },
     { label: "Emails envoyés", value: "0", icon: Mail, trend: "+0%" },
     { label: "Taux d'ouverture", value: "—", icon: MousePointerClick, trend: "—" },
     { label: "Taux de conversion", value: "—", icon: TrendingUp, trend: "—" },
   ];
+
 
   return (
     <DashboardShell
