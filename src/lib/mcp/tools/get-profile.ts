@@ -1,5 +1,4 @@
 import { defineTool } from "@lovable.dev/mcp-js";
-import { z } from "zod";
 import { supabaseForUser } from "../supabase";
 
 export default defineTool({
@@ -18,11 +17,10 @@ export default defineTool({
       .select("full_name, company_name, avatar_url, created_at")
       .maybeSingle();
     if (error) return { content: [{ type: "text", text: error.message }], isError: true };
+    const profile = { email: ctx.getUserEmail(), ...(data ?? {}) };
     return {
-      content: [{ type: "text", text: JSON.stringify({ email: ctx.getUserEmail(), ...(data ?? {}) }) }],
-      structuredContent: { profile: { email: ctx.getUserEmail(), ...(data ?? {}) } },
+      content: [{ type: "text", text: JSON.stringify(profile) }],
+      structuredContent: { profile },
     };
   },
 });
-
-export const _unusedZod = z;
