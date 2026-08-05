@@ -15,7 +15,10 @@ function safeNext(value: unknown): string | undefined {
 }
 
 export const Route = createFileRoute("/auth")({
-  validateSearch: (s: Record<string, unknown>) => ({ next: safeNext(s.next) }),
+  validateSearch: (s: Record<string, unknown>): { next?: string } => {
+    const n = safeNext(s.next);
+    return n ? { next: n } : {};
+  },
   head: () => ({
     meta: [
       { title: "Connexion · CampaignFlow" },
