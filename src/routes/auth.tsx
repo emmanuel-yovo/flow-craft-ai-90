@@ -73,12 +73,12 @@ function AuthPage() {
               <SignInForm />
             </TabsContent>
             <TabsContent value="signup" className="mt-6">
-              <SignUpForm />
+              <SignUpForm next={next} />
             </TabsContent>
           </Tabs>
 
           <Divider />
-          <GoogleButton />
+          <GoogleButton next={next} />
         </div>
 
         <p className="mt-6 text-center text-xs text-muted-foreground">
@@ -162,7 +162,7 @@ function SignInForm() {
   );
 }
 
-function SignUpForm() {
+function SignUpForm({ next }: { next?: string }) {
   const [fullName, setFullName] = useState("");
   const [companyName, setCompanyName] = useState("");
   const [email, setEmail] = useState("");
@@ -176,7 +176,7 @@ function SignUpForm() {
       email,
       password,
       options: {
-        emailRedirectTo: `${window.location.origin}/dashboard`,
+        emailRedirectTo: `${window.location.origin}${next ?? "/dashboard"}`,
         data: { full_name: fullName, company_name: companyName },
       },
     });
@@ -213,11 +213,11 @@ function SignUpForm() {
   );
 }
 
-function GoogleButton() {
+function GoogleButton({ next }: { next?: string }) {
   const [loading, setLoading] = useState(false);
   const onClick = async () => {
     setLoading(true);
-    const result = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin + "/dashboard" });
+    const result = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin + (next ?? "/dashboard") });
     if (result.error) {
       setLoading(false);
       toast.error("Connexion Google impossible.");
