@@ -9,7 +9,16 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "sonner";
 import { Sparkles, Loader2, ArrowLeft } from "lucide-react";
 
+function safeNext(value: unknown): string | undefined {
+  if (typeof value !== "string" || !value.startsWith("/") || value.startsWith("//")) return undefined;
+  return value;
+}
+
 export const Route = createFileRoute("/auth")({
+  validateSearch: (s: Record<string, unknown>): { next?: string } => {
+    const n = safeNext(s.next);
+    return n ? { next: n } : {};
+  },
   head: () => ({
     meta: [
       { title: "Connexion · CampaignFlow" },
@@ -21,17 +30,23 @@ export const Route = createFileRoute("/auth")({
 
 function AuthPage() {
   const navigate = useNavigate();
+  const { next } = Route.useSearch();
 
   useEffect(() => {
+    const go = () => {
+      if (next) window.location.assign(next);
+      else navigate({ to: "/dashboard", replace: true });
+    };
     // Redirect already-authenticated users
     supabase.auth.getSession().then(({ data }) => {
-      if (data.session) navigate({ to: "/dashboard", replace: true });
+      if (data.session) go();
     });
     const { data: sub } = supabase.auth.onAuthStateChange((_e, session) => {
-      if (session) navigate({ to: "/dashboard", replace: true });
+      if (session) go();
     });
     return () => sub.subscription.unsubscribe();
-  }, [navigate]);
+  }, [navigate, next]);
+
 
   return (
     <div className="relative min-h-screen overflow-hidden bg-surface">
@@ -61,12 +76,12 @@ function AuthPage() {
               <SignInForm />
             </TabsContent>
             <TabsContent value="signup" className="mt-6">
-              <SignUpForm />
+              <SignUpForm next={next} />
             </TabsContent>
           </Tabs>
 
           <Divider />
-          <GoogleButton />
+          <GoogleButton next={next} />
         </div>
 
         <p className="mt-6 text-center text-xs text-muted-foreground">
@@ -150,7 +165,7 @@ function SignInForm() {
   );
 }
 
-function SignUpForm() {
+function SignUpForm({ next }: { next?: string }) {
   const [fullName, setFullName] = useState("");
   const [companyName, setCompanyName] = useState("");
   const [email, setEmail] = useState("");
@@ -164,7 +179,7 @@ function SignUpForm() {
       email,
       password,
       options: {
-        emailRedirectTo: `${window.location.origin}/dashboard`,
+        emailRedirectTo: `${window.location.origin}${next ?? "/dashboard"}`,
         data: { full_name: fullName, company_name: companyName },
       },
     });
@@ -201,11 +216,11 @@ function SignUpForm() {
   );
 }
 
-function GoogleButton() {
+function GoogleButton({ next }: { next?: string }) {
   const [loading, setLoading] = useState(false);
   const onClick = async () => {
     setLoading(true);
-    const result = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin + "/dashboard" });
+    const result = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin + (next ?? "/dashboard") });
     if (result.error) {
       setLoading(false);
       toast.error("Connexion Google impossible.");

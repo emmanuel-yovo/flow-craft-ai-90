@@ -1,0 +1,167 @@
+{
+  "version": 1,
+  "sdk_version": "0.26.1",
+  "path": "/mcp",
+  "auth": {
+    "type": "oauth",
+    "issuer": "https://ofdbyqceuamodhxbukjt.supabase.co/auth/v1",
+    "accepted_audiences": [
+      "authenticated"
+    ]
+  },
+  "mcp": {
+    "server": {
+      "name": "campaign-flow-ai",
+      "version": "0.1.0",
+      "title": "Campaign Flow AI"
+    },
+    "tools": [
+      {
+        "name": "list_campaigns",
+        "title": "Lister les campagnes",
+        "description": "Liste les campagnes marketing de l'utilisateur connecté (nom, objectif, canaux, statut).",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "limit": {
+              "default": 20,
+              "description": "Nombre maximum de campagnes à retourner.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "status": {
+              "description": "Filtrer par statut, par exemple 'draft' ou 'ready'.",
+              "type": "string"
+            }
+          }
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "get_campaign",
+        "title": "Détail d'une campagne",
+        "description": "Retourne une campagne complète, y compris le contenu généré par l'IA (stratégie, email, posts, calendrier).",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Identifiant UUID de la campagne."
+            }
+          },
+          "required": [
+            "id"
+          ]
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "create_campaign",
+        "title": "Créer une campagne",
+        "description": "Crée une nouvelle campagne marketing (brouillon) pour l'utilisateur connecté.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120,
+              "description": "Nom de la campagne."
+            },
+            "objective": {
+              "type": "string",
+              "minLength": 10,
+              "maxLength": 2000,
+              "description": "Objectif détaillé de la campagne."
+            },
+            "audience": {
+              "description": "Audience ciblée.",
+              "type": "string",
+              "maxLength": 500
+            },
+            "channels": {
+              "minItems": 1,
+              "maxItems": 10,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "description": "Canaux : Email, WhatsApp, Instagram, Facebook, LinkedIn, TikTok."
+            }
+          },
+          "required": [
+            "name",
+            "objective",
+            "channels"
+          ]
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "delete_campaign",
+        "title": "Supprimer une campagne",
+        "description": "Supprime définitivement une campagne de l'utilisateur connecté.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Identifiant UUID de la campagne à supprimer."
+            }
+          },
+          "required": [
+            "id"
+          ]
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "get_profile",
+        "title": "Profil de l'utilisateur",
+        "description": "Retourne le profil CampaignFlow de l'utilisateur connecté (nom, entreprise).",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {}
+        },
+        "outputSchema": null
+      }
+    ]
+  }
+}
