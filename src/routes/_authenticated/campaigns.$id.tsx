@@ -48,6 +48,29 @@ function CampaignDetail() {
     onError: (e: Error) => toast.error(e.message),
   });
 
+  const regen = useMutation({
+    mutationFn: () => regenerateOne({ data: { id, instructions: "" } }),
+    onSuccess: (res) => {
+      if (res.ok) {
+        toast.success("Contenu régénéré ✨");
+        qc.invalidateQueries({ queryKey: ["campaign", id] });
+      } else {
+        toast.error(res.error ?? "Régénération impossible");
+      }
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const setStatus = useMutation({
+    mutationFn: (status: CampaignStatus) => changeStatus({ data: { id, status } }),
+    onSuccess: () => {
+      toast.success("Statut mis à jour");
+      qc.invalidateQueries({ queryKey: ["campaign", id] });
+      qc.invalidateQueries({ queryKey: ["campaigns"] });
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
   if (isLoading) {
     return (
       <DashboardShell user={user} title="Campagne">
