@@ -25,12 +25,24 @@ type AIContent = {
   schedule?: { day: string; action: string }[];
 };
 
+type CampaignStatus = "draft" | "ready" | "active" | "paused" | "archived";
+
+const STATUS_LABELS: Record<CampaignStatus, string> = {
+  draft: "Brouillon",
+  ready: "Prête",
+  active: "Active",
+  paused: "En pause",
+  archived: "Archivée",
+};
+
 function CampaignDetail() {
   const { user } = Route.useRouteContext();
   const { id } = Route.useParams();
   const navigate = useNavigate();
   const fetchOne = useServerFn(getCampaign);
   const removeOne = useServerFn(deleteCampaign);
+  const regenerateOne = useServerFn(regenerateCampaign);
+  const changeStatus = useServerFn(updateCampaignStatus);
   const qc = useQueryClient();
 
   const { data: campaign, isLoading } = useQuery({
