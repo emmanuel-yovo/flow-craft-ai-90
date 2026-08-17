@@ -1,10 +1,16 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { DashboardShell } from "@/components/dashboard/DashboardShell";
-import { ArrowLeft, Loader2, Mail, Sparkles, CalendarDays, MessageSquare, Trash2 } from "lucide-react";
+import { ArrowLeft, Loader2, Mail, Sparkles, CalendarDays, MessageSquare, Trash2, RefreshCw, Copy, Check } from "lucide-react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { getCampaign, deleteCampaign } from "@/lib/campaigns.functions";
+import { useState } from "react";
+import {
+  getCampaign,
+  deleteCampaign,
+  regenerateCampaign,
+  updateCampaignStatus,
+} from "@/lib/campaigns.functions";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/campaigns/$id")({
