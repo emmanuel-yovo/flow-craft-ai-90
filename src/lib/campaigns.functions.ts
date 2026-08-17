@@ -73,3 +73,57 @@ export const deleteCampaign = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     return { ok: true };
   });
+
+export const updateCampaignStatus = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: unknown) =>
+    z
+      .object({
+        id: z.string().uuid(),
+        status: z.enum(["draft", "ready", "active", "paused", "archived"]),
+      })
+      .parse(data),
+  )
+  .handler(async ({ data, context }) => {
+    const { error } = await context.supabase
+      .from("campaigns")
+      .update({ status: data.status })
+      .eq("id", data.id);
+    if (error) throw new Error(error.message);
+    return { ok: true, status: data.status };
+  });
+
+export const regenerateCampaign = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: unknown) =>
+    z.object({ id: z.string().uuid(), instructions: z.string().trim().max(500).optional().default("") }).parse(data),
+  )
+  .handler(async ({ data, context }) => {
+    const { data: row, error: readErr } = await context.supabase
+      .from("campaigns")
+      .select("name, objective, audience, channels")
+      .eq("id", data.id)
+      .maybeSingle();
+    if (readErr) throw new Error(readErr.message);
+    if (!row) throw new Error("Campagne introuvable");
+
+    const { generateCampaignContent } = await import("./campaigns.server");
+    const result = await generateCampaignContent({
+      name: row.name,
+      objective: data.instructions
+        ? `${row.objective}\n\nConsignes supplémentaires : ${data.instructions}`
+        : row.objective,
+      audience: row.audience ?? "",
+      channels: row.channels,
+    });
+
+    if (!result.ok) return { ok: false as const, error: result.error };
+
+    const { error } = await context.supabase
+      .from("campaigns")
+      .update({ ai_content: result.content, status: "ready" })
+      .eq("id", data.id);
+    if (error) throw new Error(error.message);
+    return { ok: true as const, error: null };
+  });
+

@@ -1,10 +1,16 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { DashboardShell } from "@/components/dashboard/DashboardShell";
-import { ArrowLeft, Loader2, Mail, Sparkles, CalendarDays, MessageSquare, Trash2 } from "lucide-react";
+import { ArrowLeft, Loader2, Mail, Sparkles, CalendarDays, MessageSquare, Trash2, RefreshCw, Copy, Check } from "lucide-react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { getCampaign, deleteCampaign } from "@/lib/campaigns.functions";
+import { useState } from "react";
+import {
+  getCampaign,
+  deleteCampaign,
+  regenerateCampaign,
+  updateCampaignStatus,
+} from "@/lib/campaigns.functions";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/campaigns/$id")({
@@ -19,12 +25,24 @@ type AIContent = {
   schedule?: { day: string; action: string }[];
 };
 
+type CampaignStatus = "draft" | "ready" | "active" | "paused" | "archived";
+
+const STATUS_LABELS: Record<CampaignStatus, string> = {
+  draft: "Brouillon",
+  ready: "Prête",
+  active: "Active",
+  paused: "En pause",
+  archived: "Archivée",
+};
+
 function CampaignDetail() {
   const { user } = Route.useRouteContext();
   const { id } = Route.useParams();
   const navigate = useNavigate();
   const fetchOne = useServerFn(getCampaign);
   const removeOne = useServerFn(deleteCampaign);
+  const regenerateOne = useServerFn(regenerateCampaign);
+  const changeStatus = useServerFn(updateCampaignStatus);
   const qc = useQueryClient();
 
   const { data: campaign, isLoading } = useQuery({
@@ -38,6 +56,29 @@ function CampaignDetail() {
       toast.success("Campagne supprimée");
       qc.invalidateQueries({ queryKey: ["campaigns"] });
       navigate({ to: "/campaigns" });
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const regen = useMutation({
+    mutationFn: () => regenerateOne({ data: { id, instructions: "" } }),
+    onSuccess: (res) => {
+      if (res.ok) {
+        toast.success("Contenu régénéré ✨");
+        qc.invalidateQueries({ queryKey: ["campaign", id] });
+      } else {
+        toast.error(res.error ?? "Régénération impossible");
+      }
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const setStatus = useMutation({
+    mutationFn: (status: CampaignStatus) => changeStatus({ data: { id, status } }),
+    onSuccess: () => {
+      toast.success("Statut mis à jour");
+      qc.invalidateQueries({ queryKey: ["campaign", id] });
+      qc.invalidateQueries({ queryKey: ["campaigns"] });
     },
     onError: (e: Error) => toast.error(e.message),
   });
