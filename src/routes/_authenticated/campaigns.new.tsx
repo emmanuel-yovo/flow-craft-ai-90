@@ -64,7 +64,14 @@ function NewCampaign() {
       const res = await submit({
         data: { name: name.trim(), objective: objective.trim(), audience: audience.trim(), channels: picked },
       });
-      toast.success(res.generated ? "Campagne générée par l'IA ✨" : "Campagne enregistrée en brouillon");
+      if (res.generated) {
+        toast.success("Campagne générée par l'IA ✨");
+      } else {
+        toast.warning(res.aiError ?? "Campagne enregistrée en brouillon", {
+          description: "Le contenu IA n'a pas pu être généré — la campagne est en brouillon.",
+        });
+      }
+
       navigate({ to: "/campaigns/$id", params: { id: res.id } });
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Erreur lors de la création";

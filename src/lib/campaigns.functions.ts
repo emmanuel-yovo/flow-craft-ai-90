@@ -9,66 +9,14 @@ const InputSchema = z.object({
   channels: z.array(z.string().min(1).max(40)).min(1).max(10),
 });
 
-type AIContent = {
-  strategy: string;
-  email: { subject: string; body: string };
-  social_posts: { channel: string; content: string }[];
-  schedule: { day: string; action: string }[];
-};
-
-async function generateWithAI(input: z.infer<typeof InputSchema>): Promise<AIContent | null> {
-  const key = process.env.LOVABLE_API_KEY;
-  if (!key) return null;
-
-  const prompt = `Tu es un expert en marketing. Génère une campagne marketing complète en français pour ce brief :
-
-Nom : ${input.name}
-Objectif : ${input.objective}
-Audience : ${input.audience || "non précisée"}
-Canaux : ${input.channels.join(", ")}
-
-Réponds en JSON strict avec ce schéma :
-{
-  "strategy": "string (3-5 phrases résumant la stratégie)",
-  "email": { "subject": "string", "body": "string (corps complet de l'email)" },
-  "social_posts": [ { "channel": "Email|WhatsApp|Instagram|Facebook|LinkedIn|TikTok", "content": "string" } ],
-  "schedule": [ { "day": "Jour 1", "action": "string" } ]
-}
-Génère un post pour chaque canal demandé et un calendrier sur 7 jours.`;
-
-  const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
-    body: JSON.stringify({
-      model: "google/gemini-2.5-flash",
-      messages: [
-        { role: "system", content: "Tu génères du JSON strict, sans markdown, sans texte hors JSON." },
-        { role: "user", content: prompt },
-      ],
-      response_format: { type: "json_object" },
-    }),
-  });
-
-  if (!res.ok) {
-    console.error("AI gateway error", res.status, await res.text().catch(() => ""));
-    return null;
-  }
-  const data = await res.json();
-  const content = data?.choices?.[0]?.message?.content;
-  if (!content) return null;
-  try {
-    return JSON.parse(content) as AIContent;
-  } catch {
-    return null;
-  }
-}
-
 export const createCampaign = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data: unknown) => InputSchema.parse(data))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
-    const ai = await generateWithAI(data);
+    const { generateCampaignContent } = await import("./campaigns.server");
+    const result = await generateCampaignContent(data);
+    const ai = result.ok ? result.content : null;
 
     const { data: row, error } = await supabase
       .from("campaigns")
@@ -85,8 +33,13 @@ export const createCampaign = createServerFn({ method: "POST" })
       .single();
 
     if (error) throw new Error(error.message);
-    return { id: row.id, generated: !!ai };
+    return {
+      id: row.id as string,
+      generated: !!ai,
+      aiError: result.ok ? null : result.error,
+    };
   });
+
 
 export const listCampaigns = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
